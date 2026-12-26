@@ -1,6 +1,6 @@
 // Проверки входа и счёта:  node --test
 const test = require("node:test"), assert = require("node:assert/strict");
-const auth = require("../qadam-site/api/_auth.js"), D = require("../qadam-site/panel/invoice.js");
+const auth = require("../api/_auth.js"), D = require("../qadam-site/panel/invoice.js");
 
 const req = (extra = {}) => ({ headers: { host: "localhost:4174", ...extra }, socket: { remoteAddress: extra.ip || "10.0.0.1" } });
 const SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"; // ключ из примеров RFC 6238

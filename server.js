@@ -7,7 +7,7 @@ const ENV = process.env.ENV_FILE || path.join(__dirname, ".env.local");
 if (fs.existsSync(ENV)) for (const line of fs.readFileSync(ENV, "utf8").split("\n")) {
   const m = line.match(/^([A-Z_]+)=(.*)$/); if (m) process.env[m[1]] = m[2];
 }
-const auth = require(path.join(SITE, "api/_auth.js")), pages = require(path.join(SITE, "api/_pages.js"));
+const auth = require("./api/_auth.js"), pages = require("./api/_pages.js");
 const qrcode = require("./tools/qrcode.js");
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".ttf": "font/ttf", ".txt": "text/plain; charset=utf-8" };
 let pending = ""; // секрет, который сейчас показан на странице настройки
@@ -35,12 +35,12 @@ http.createServer(async (req, res) => {
     // только свой компьютер: чужое имя хоста значит подмену адреса
     if (!new RegExp(`^(localhost|127\\.0\\.0\\.1):${PORT}$`).test(req.headers.host || "")) { res.writeHead(403); return res.end(); }
     const url = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-    if (url === "/admin") return auth.ready() ? require(path.join(SITE, "api/admin.js"))(req, res) : setupPage(res);
+    if (url === "/admin") return auth.ready() ? require("./api/admin.js")(req, res) : setupPage(res);
     if (url === "/api/setup" && !auth.ready()) return await setup(req, res);
     const fn = url.match(/^\/api\/(login|logout|admin)$/);
-    if (fn) return await require(path.join(SITE, `api/${fn[1]}.js`))(req, res);
+    if (fn) return await require(`./api/${fn[1]}.js`)(req, res);
     const file = path.join(SITE, url === "/" ? "index.html" : url);
-    if (!file.startsWith(SITE + path.sep) || file.toLowerCase().startsWith(path.join(SITE, "api").toLowerCase() + path.sep) || !TYPES[path.extname(file)] || !fs.existsSync(file)) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Нет такой страницы"); }
+    if (!file.startsWith(SITE + path.sep) || !TYPES[path.extname(file)] || !fs.existsSync(file)) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Нет такой страницы"); }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file)], "Cache-Control": "no-store" });
     fs.createReadStream(file).pipe(res);
   } catch (e) {
