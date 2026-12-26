@@ -60,7 +60,7 @@
     });
     const about = [["Заказчик", f("who")], ["Телефон", f("tel")], ["Комментарий", f("note")]]
       .filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
-    return ["Заявка QADAM ENGINEERING", "", ...rows, "", "Итого: " + money(total()), ...about].join("\n");
+    return ["Заявка Qadam Engineering", "", ...rows, "", "Итого: " + money(total()), ...about].join("\n");
   }
 
   const wa = String(C.whatsapp || "").replace(/\D/g, "");

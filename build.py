@@ -4,6 +4,7 @@
 Телефон, WhatsApp и почта задаются в qadam-site/config.js, пересборка не нужна.
 """
 import json
+import re
 from html import escape
 from pathlib import Path
 
@@ -36,7 +37,7 @@ DRAW = {
 <g class="cell"><circle cx="92" cy="92" r="5"/><circle cx="108" cy="88" r="3.5"/><circle cx="116" cy="102" r="5"/><circle cx="100" cy="106" r="4"/><circle cx="84" cy="110" r="4.5"/><circle cx="92" cy="124" r="5.5"/><circle cx="110" cy="120" r="4.5"/><circle cx="122" cy="118" r="3"/><circle cx="104" cy="136" r="4.5"/><circle cx="118" cy="132" r="3.5"/><circle cx="88" cy="140" r="3"/><circle cx="96" cy="78" r="3"/></g>
 <path class="dm" d="M90 70H34M108 159H34M42 70V159M37 75L47 65M37 164L47 154"/><text class="tx" x="30" y="118" transform="rotate(-90 30 114)">⌀40</text>"""),
     "canvas": drawing("Чертёж рулона брезентовой ткани шириной 1,5 метра", """
-<defs><pattern id="wv" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 2H5M3 6H8M2 0V1M2 3V8M6 0V5M6 7V8" stroke="#6b7980" stroke-width="1" fill="none"/></pattern></defs>
+<defs><pattern id="wv" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 2H5M3 6H8M2 0V1M2 3V8M6 0V5M6 7V8" stroke="#6d7175" stroke-width="1" fill="none"/></pattern></defs>
 <path class="ln fill" d="M62 84V176L74 184L98 178L122 185L150 178L176 185L204 178L230 185L258 177V84Z"/>
 <path d="M62 84V176L74 184L98 178L122 185L150 178L176 185L204 178L230 185L258 177V84Z" fill="url(#wv)"/>
 <path class="ln face" d="M62 48H258A12 22 0 0 1 258 92H62Z"/>
@@ -159,22 +160,21 @@ HTML = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QADAM ENGINEERING: каркасы КР-1, крепёж и материалы в Астане</title>
+<title>Qadam Engineering: каркасы КР-1, крепёж и материалы в Астане</title>
 <meta name="description" content="Арматурные каркасы КР-1 собственного производства, крепёж, ремонтные смеси, герметики, сетка и инструмент. Цены в тенге, заявка онлайн.">
-<meta name="theme-color" content="#f1f3f3">
-<meta property="og:title" content="QADAM ENGINEERING: каркасы КР-1 и материалы">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Qadam Engineering: каркасы КР-1 и материалы">
 <meta property="og:description" content="Каталог с ценами. Соберите заявку и отправьте нам.">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#catalog">Перейти к каталогу</a>
 <header class="top">
-  <!-- Логотип: замените текст внутри ссылки на <img src="img/logo.svg" alt="QADAM ENGINEERING"> -->
-  <a class="logo" href="#main">QADAM <span>ENGINEERING</span></a>
+  <a class="logo" href="#main"><img src="img/logo.svg" width="929" height="254" alt="Qadam Engineering"></a>
   <nav aria-label="Основное меню"><a href="#catalog">Каталог</a><a href="#about">О компании</a></nav>
   <button class="cart" type="button" data-open>Заявка <span data-count>0</span></button>
 </header>
@@ -213,7 +213,7 @@ HTML = f"""<!DOCTYPE html>
     <div>
 {groups}
       <p class="none" data-none hidden>Ничего не нашлось. Проверьте написание или посмотрите разделы.</p>
-      <p class="note">Цены указаны в тенге. Наличие и итоговую сумму подтверждаем в счёте на оплату. Цветные фото наши, монохромные показывают тип товара: вид и бренд могут отличаться.</p>
+      <p class="note">Цены указаны в тенге. Наличие и итоговую сумму подтверждаем в счёте на оплату. Цветные фото наши, чёрно-белые показывают тип товара: вид и бренд могут отличаться.</p>
     </div>
   </div>
 </section>
@@ -221,12 +221,13 @@ HTML = f"""<!DOCTYPE html>
 <section class="about" id="about" aria-labelledby="ab-t">
   <div class="story">
     <h2 id="ab-t">О компании</h2>
-    <p>ТОО «QADAM ENGINEERING» работает в Астане и производит лёгкие металлические конструкции. «Қадам» по-казахски значит «шаг».</p>
-    <p>Наш собственный продукт — плоский сварной каркас КР-1. Он внесён в Национальный каталог товаров Казахстана, поэтому характеристики и производителя можно проверить по номеру NTIN.</p>
-    <p>Остальное в каталоге нужно на том же объекте: шпильки и анкеры, составы для ремонта и подливки, герметик со жгутом, базальтовая сетка, инструмент. Всё это можно заказать одной заявкой.</p>
+    <p class="first">Qadam Engineering производит лёгкие металлические конструкции в Астане.</p>
+    <p>«Қадам» по-казахски означает «шаг». В каркасе шаг задаёт расстояние между рамами. В работе с заказчиком важен каждый переход от чертежа к готовой детали.</p>
+    <p>Наш каркас КР-1 внесён в Национальный каталог товаров Казахстана. Характеристики и производителя можно проверить по номеру NTIN.</p>
+    <p>Инженеру показываем узел и размеры. Снабженцу даём спецификацию и условия. Монтажнику помогаем найти нужную деталь по марке на бирке.</p>
   </div>
   <dl class="req">
-    <div><dt>Название</dt><dd>ТОО «QADAM ENGINEERING»</dd></div>
+    <div><dt>Название</dt><dd>ТОО «Qadam Engineering»</dd></div>
     <div><dt>БИН</dt><dd>260840002334</dd></div>
     <div><dt>Город</dt><dd>Астана</dd></div>
     <div><dt>Деятельность</dt><dd>Производство лёгких металлических конструкций</dd></div>
@@ -239,11 +240,17 @@ HTML = f"""<!DOCTYPE html>
 </main>
 
 <footer>
-  <p>© 2026 ТОО «QADAM ENGINEERING»</p>
-  <details><summary>Авторы фотографий</summary>
-    <p>Снимки обрезаны и переведены в монохром. Обработанные версии фото с лицензией CC BY-SA доступны на тех же условиях.</p>
-    <ul>{credits}</ul>
-  </details>
+  <img class="flogo" src="img/logo-dark.svg" width="929" height="254" alt="Qadam Engineering">
+  <div class="desc">
+    <p>Производство лёгких металлических конструкций</p>
+    <p lang="kk">Жеңіл металл конструкцияларын өндіру</p>
+    <p class="legal">© 2026 ТОО «Qadam Engineering»</p>
+    <details><summary>Авторы фотографий</summary>
+      <p>Снимки обрезаны и переведены в чёрно-белые. Обработанные версии фото с лицензией CC BY-SA доступны на тех же условиях.</p>
+      <ul>{credits}</ul>
+    </details>
+  </div>
+  <div class="cut" aria-hidden="true"></div>
 </footer>
 
 <dialog class="order" aria-labelledby="or-t">
@@ -271,6 +278,14 @@ HTML = f"""<!DOCTYPE html>
 </html>
 """
 
+
+def typo(m):
+    """Не отрывает предлоги от слов и числа от единиц при переносе строк."""
+    t = re.sub(r"(?<![\w-])(и|в|с|к|о|на|по|от|до|для|под|из) ", "\\1\u00a0", m.group(0), flags=re.I)
+    return re.sub(r"(\d) (мм|мл|кг|г|м|шт|штук|предмет\w*)\b", "\\1\u00a0\\2", t)
+
+
 if __name__ == "__main__":
+    HTML = re.sub(r">[^<>]+<", typo, HTML)
     OUT.write_text(HTML)
     print("готово:", OUT.name, len(HTML), "знаков,", sum(len(i) for _, _, i in GROUPS), "позиций")
