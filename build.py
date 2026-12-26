@@ -1,4 +1,4 @@
-"""Собирает qadam-site/index.html из списка товаров.
+"""Собирает qadam-site/index.html и список товаров для /admin.
 
 Поменять цену, название или фото: правьте GROUPS ниже и запустите  python3 build.py
 Телефон, WhatsApp и почта задаются в qadam-site/config.js, пересборка не нужна.
@@ -288,4 +288,8 @@ def typo(m):
 if __name__ == "__main__":
     HTML = re.sub(r">[^<>]+<", typo, HTML)
     OUT.write_text(HTML)
+    catalog = [{"name": g, "items": [{"id": i, "name": n, "info": d, "price": p, "unit": u, "step": st}
+                                     for i, n, d, p, u, st, *_ in goods]} for _, g, goods in GROUPS]
+    (ROOT / "qadam-site/panel/catalog.js").write_text(
+        "// Собирается build.py, руками не править.\nwindow.CATALOG = " + json.dumps(catalog, ensure_ascii=False, indent=1) + ";\n")
     print("готово:", OUT.name, len(HTML), "знаков,", sum(len(i) for _, _, i in GROUPS), "позиций")
