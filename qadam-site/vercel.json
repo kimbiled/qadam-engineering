@@ -1,0 +1,4 @@
+{
+  "rewrites": [{ "source": "/admin", "destination": "/api/admin" }],
+  "headers": [{ "source": "/panel/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }]
+}
